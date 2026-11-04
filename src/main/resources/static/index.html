@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Analyzer · Valorant AI Coach</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+
+        <header class="header">
+            <span class="tag">// TACTICAL AI COACH</span>
+            <h1 class="title">MATCH<span class="accent">ANALYZER</span></h1>
+            <p class="subtitle">Estatísticas da última partida + dicas táticas geradas por IA.</p>
+        </header>
+
+        <section class="search">
+            <div class="search-box">
+                <input
+                    type="text"
+                    id="nickInput"
+                    class="search-input"
+                    placeholder="Digite o nick do jogador..."
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Nick do jogador">
+                <button type="button" id="analyzeBtn" class="btn">
+                    <span class="btn-label">Analisar</span>
+                </button>
+            </div>
+            <p class="hint">Formato: <code>nome#tag</code> (ex.: <code>dudushore#22790</code>). Sem <code>#</code>, usa a tag <code>BR1</code>.</p>
+        </section>
+
+        <div class="divider"><span>ou analise um print</span></div>
+
+        <!-- Upload / Dropzone de print -->
+        <section class="upload">
+            <div id="dropzone" class="dropzone" tabindex="0" role="button"
+                 aria-label="Selecionar, arrastar ou colar um print da partida">
+                <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden>
+
+                <div id="dropzoneEmpty" class="dropzone-empty">
+                    <svg class="dropzone-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                              fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <p class="dropzone-title">Cole o print com <kbd>Ctrl</kbd> + <kbd>V</kbd></p>
+                    <p class="dropzone-sub">ou arraste a imagem aqui · ou clique para selecionar</p>
+                    <p class="dropzone-formats">Tracker.gg · Placar de fim de partida · Carreira — PNG, JPG, WEBP até 10 MB</p>
+                </div>
+
+                <div id="dropzonePreview" class="dropzone-preview hidden">
+                    <img id="previewImg" alt="Pré-visualização do print">
+                    <div class="preview-info">
+                        <span id="previewName" class="preview-name"></span>
+                        <span id="previewSize" class="preview-size"></span>
+                    </div>
+                    <button type="button" id="removeImageBtn" class="remove-btn" aria-label="Remover imagem">✕</button>
+                </div>
+            </div>
+
+            <button type="button" id="analyzeImageBtn" class="btn btn-wide" disabled>
+                <span class="btn-label">Analisar Print com IA</span>
+            </button>
+            <p class="hint">O nick digitado acima (opcional) ajuda a IA a achar sua linha no placar.</p>
+        </section>
+
+        <!-- Estado de erro -->
+        <div id="errorBox" class="error hidden" role="alert">
+            <span class="error-icon">!</span>
+            <p id="errorMessage"></p>
+        </div>
+
+        <!-- Resultados (ocultos até a análise ficar pronta) -->
+        <section id="results" class="results hidden" aria-live="polite">
+
+            <div class="player-bar">
+                <div>
+                    <span class="label">Jogador <span id="sourceBadge" class="source-badge"></span></span>
+                    <h2 id="playerNick" class="player-nick">—</h2>
+                </div>
+                <div class="agent">
+                    <span class="label">Agente</span>
+                    <span id="agentPlayed" class="agent-name">—</span>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="label">K / D</span>
+                    <span class="stat-value"><span id="kills">0</span><span class="slash">/</span><span id="deaths">0</span></span>
+                    <span class="stat-sub">KD Ratio: <strong id="kdRatio">0.00</strong></span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">Headshot</span>
+                    <span class="stat-value"><span id="headshot">0</span><span class="unit">%</span></span>
+                    <div class="bar"><div id="headshotBar" class="bar-fill"></div></div>
+                </div>
+            </div>
+
+            <div class="tips">
+                <div class="tips-header">
+                    <span class="label">Dicas Táticas · IA</span>
+                    <span id="analysisDate" class="date"></span>
+                </div>
+                <div id="contingencyNotice" class="contingency-notice hidden" role="status"></div>
+                <ol id="tipsList" class="tips-list"></ol>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
