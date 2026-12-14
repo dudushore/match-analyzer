@@ -1,13 +1,24 @@
 # ⚡ Valorant Match Analyzer & Tactical AI
 
+<p>
+  <strong>🇧🇷 Português</strong> · <a href="./README_EN.md">🇺🇸 English</a>
+</p>
+
 > Uma aplicação full-stack construída para análise de desempenho de partidas de Valorant, combinando recuperação de estatísticas de jogadores, processamento multimodal de prints e coaching tático por inteligência artificial com o Google Gemini.
+
+### 🌐 Demo ao Vivo (Produção)
+* **Aplicação:** https://match-analyzer-wthc.onrender.com/
+* **Health Check:** https://match-analyzer-wthc.onrender.com/actuator/health
+* **Infraestrutura:** Backend & Front-end hospedados em container Docker no **Render** + banco de dados PostgreSQL serverless no **Neon**.
+
+> *Nota: Por utilizar o plano gratuito do Render, a primeira requisição após um período de inatividade pode levar alguns segundos até a instância acordar (cold start).*
 
 ---
 
 ## 🚀 Sobre o Projeto
-O **Valorant Match Analyzer** é uma aplicação backend de nível corporativo pronta para portfólio, projetada para fornecer insights táticos para jogadores de Valorant. Seja através de busca por tag de jogador ou análise visual de placares de partidas (via upload de print ou colagem com `Ctrl+V`), o sistema processa métricas e entrega dicas de coaching estratégico de alto nível.
+O **Valorant Match Analyzer** é uma aplicação full-stack pronta para portfólio e produção, projetada para fornecer insights táticos para jogadores de Valorant. Seja através da busca por Riot ID (`nick#tag`) ou da análise visual de placares de partidas (via upload de print, *Drag-and-Drop* ou colagem direta com `Ctrl+V`), o sistema processa métricas e entrega dicas de coaching estratégico de nível Radiante.
 
-Desenvolvido com forte ênfase em **resiliência, tolerância a falhas e arquitetura limpa**, o projeto conta com fallbacks automatizados, geração de dados dinâmicos simulados e um modo de contingência transparente para garantir zero indisponibilidade mesmo sob limites de taxa de APIs externas ou instabilidade de rede.
+Desenvolvido com forte ênfase em **resiliência, tolerância a falhas e arquitetura limpa**, o projeto conta com fallbacks automatizados, geração de dados dinâmicos simulados, rate limiting por IP e um modo de contingência transparente para garantir zero indisponibilidade mesmo sob limites de taxa de APIs externas ou instabilidade de rede.
 
 ---
 
@@ -17,7 +28,7 @@ Desenvolvido com forte ênfase em **resiliência, tolerância a falhas e arquite
 * **Java 17** (Records, Text Blocks, Streams)
 * **Spring Boot 3.5.6** (REST Controllers, Spring Boot Actuator, Tratamento Global de Exceções com `ProblemDetail`)
 * **Spring Data JPA / Hibernate** (Mapeamento Objeto-Relacional e Persistência)
-* **PostgreSQL** (Banco de dados relacional para histórico persistente de análises)
+* **PostgreSQL / Neon** (Banco de dados relacional para histórico persistente de análises)
 * **RestTemplate & Jackson** (Comunicação HTTP, Structured Outputs e parsing de JSON)
 * **Lombok** (Padrão Builder e redução de boilerplate)
 
@@ -29,6 +40,11 @@ Desenvolvido com forte ênfase em **resiliência, tolerância a falhas e arquite
 ### **Frontend**
 * **HTML5, CSS3, JavaScript (ES6+)**
 * **UI & UX Dark Mode Tático**: Zona de *Drag-and-Drop* integrada, listener nativo de área de transferência (`paste` / `Ctrl+V`) com preview instantâneo de prints e lista clicável de análises recentes.
+
+### **Infraestrutura & Deploy**
+* **Docker** (build multi-stage com Maven 3.9 e Eclipse Temurin 17 JRE)
+* **Render** (hospedagem da aplicação com monitoramento via `/actuator/health`)
+* **Neon** (PostgreSQL serverless em nuvem)
 
 ---
 
@@ -51,7 +67,7 @@ Desenvolvido com forte ênfase em **resiliência, tolerância a falhas e arquite
         (Se online)        │        (Se sobrecarregado / HTTP 502/503)
       Dicas Personalizadas │       Modo de Contingência Transparente
                            ▼
-             [ MatchAnalysisService ] ──► [ Banco PostgreSQL ]
+             [ MatchAnalysisService ] ──► [ PostgreSQL (Neon) ]
                            │
                            ▼
                  [ Resposta JSON REST ]
@@ -67,7 +83,7 @@ Desenvolvido com forte ênfase em **resiliência, tolerância a falhas e arquite
 * **Contingência Graciosa e Tolerância a Falhas**:
   * Protege os usuários contra erros HTTP `502/503`. Se os servidores de IA sofrerem alta demanda, o sistema ativa um **Modo de Contingência** elegante, salvando o registro da partida no PostgreSQL e exibindo diretrizes táticas essenciais com um banner de aviso transparente na interface.
 * **Rate Limiting & Health Check**:
-  * Proteção por IP nos endpoints `POST /api/analysis/**` (HTTP `429 Too Many Requests` com header `Retry-After`) e endpoint `/actuator/health` pronto para monitoramento em nuvem.
+  * Proteção por IP nos endpoints `POST /api/analysis/**` (HTTP `429 Too Many Requests` com header `Retry-After`) e endpoint `/actuator/health` para monitoramento em nuvem.
 * **Histórico Persistente**:
   * Cada análise é salva permanentemente no PostgreSQL via Spring Data JPA e exibida na seção **Análises Recentes** da interface.
 
@@ -77,7 +93,7 @@ Desenvolvido com forte ênfase em **resiliência, tolerância a falhas e arquite
 
 ### **Pré-requisitos**
 * Java 17 Development Kit (JDK)
-* PostgreSQL rodando localmente (banco `match_analyzer`)
+* PostgreSQL rodando localmente (banco `match_analyzer`) ou uma instância no **Neon**
 * Maven 3.9+
 
 ### **Configuração do Ambiente**
@@ -108,14 +124,14 @@ Health check disponível em: `http://localhost:8080/actuator/health`
 
 ---
 
-## 🐳 Deploy com Docker (Render / Railway / Fly.io)
+## 🐳 Deploy com Docker (Render + Neon)
 
-O projeto inclui um `Dockerfile` multi-stage pronto para produção:
+O projeto inclui um `Dockerfile` multi-stage pronto para produção (atualmente publicado no **Render** conectado ao **Neon**):
 
 ```bash
 docker build -t match-analyzer .
 docker run -p 8080:8080 \
-  -e DB_URL=jdbc:postgresql://host:5432/match_analyzer \
+  -e DB_URL="jdbc:postgresql://<host-neon>/neondb?sslmode=require" \
   -e DB_USERNAME=usuario \
   -e DB_PASSWORD=senha \
   -e GEMINI_API_KEY=sua_chave_gemini \
