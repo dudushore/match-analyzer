@@ -5,6 +5,7 @@ import com.matchanalyzer.service.MatchAnalysisService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,12 +13,22 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/analysis")
 @RequiredArgsConstructor
 public class MatchAnalysisController {
 
     private final MatchAnalysisService matchAnalysisService;
+
+    /**
+     * Lista as 10 analises mais recentes salvas no PostgreSQL.
+     */
+    @GetMapping
+    public ResponseEntity<List<MatchAnalysis>> getRecent() {
+        return ResponseEntity.ok(matchAnalysisService.getRecentAnalyses());
+    }
 
     /**
      * Analisa um print de partida (Tracker.gg ou placar/carreira do Valorant) via Gemini Vision.

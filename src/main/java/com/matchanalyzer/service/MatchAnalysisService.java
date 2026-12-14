@@ -14,6 +14,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -153,6 +154,13 @@ public class MatchAnalysisService {
         MatchAnalysis saved = matchAnalysisRepository.save(analysis);
         log.info("Analise de print {} salva no PostgreSQL para o jogador '{}'", saved.getId(), finalNick);
         return saved;
+    }
+
+    /**
+     * Retorna as 10 analises mais recentes persistidas no PostgreSQL.
+     */
+    public List<MatchAnalysis> getRecentAnalyses() {
+        return matchAnalysisRepository.findTop10ByOrderByCreatedAtDesc();
     }
 
     /**

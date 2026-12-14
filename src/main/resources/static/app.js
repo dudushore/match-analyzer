@@ -22,6 +22,10 @@
         contingencyNotice: document.getElementById('contingencyNotice'),
         tipsList:          document.getElementById('tipsList'),
         analysisDate:      document.getElementById('analysisDate'),
+        // Histórico
+        historySection:    document.getElementById('historySection'),
+        historyCount:      document.getElementById('historyCount'),
+        historyList:       document.getElementById('historyList'),
         // Upload
         dropzone:        document.getElementById('dropzone'),
         fileInput:       document.getElementById('fileInput'),
@@ -151,6 +155,7 @@
                 throw new Error(await extractErrorMessage(response));
             }
             renderResults(await response.json(), source);
+            loadHistory();
         } catch (err) {
             const message = err instanceof TypeError
                 ? 'Não foi possível conectar ao servidor. Verifique se a API está rodando.'
@@ -213,7 +218,11 @@
         const kd = deaths === 0 ? kills : kills / deaths;
 
         el.playerNick.textContent = data.playerNick ?? '—';
-        el.sourceBadge.textContent = source === 'print' ? 'VIA PRINT' : 'VIA NICK';
+        el.sourceBadge.textContent = source === 'print'
+            ? 'VIA PRINT'
+            : source === 'history'
+                ? 'HISTÓRICO'
+                : 'VIA NICK';
         el.agentPlayed.textContent = data.agentPlayed ?? 'Desconhecido';
         el.kills.textContent = kills;
         el.deaths.textContent = deaths;
@@ -316,6 +325,72 @@
             ? `${(bytes / 1024).toFixed(0)} KB`
             : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
+
+    // ===================== Histórico recente =====================
+    async function loadHistory() {
+        try {
+            const response = await fetch(API_BASE, { headers: { 'Accept': 'application/json' } });
+            if (!response.ok) return;
+            const items = await response.json();
+            if (!Array.isArray(items) || items.length === 0) {
+                el.historySection.classList.add('hidden');
+                return;
+            }
+            renderHistory(items);
+        } catch {
+            // Falha silenciosa: o histórico é complementar
+        }
+    }
+
+    function renderHistory(items) {
+        el.historyList.replaceChildren();
+        el.historyCount.textContent = `${items.length} ${items.length === 1 ? 'registro' : 'registros'}`;
+
+        items.forEach((item) => {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'history-item';
+
+            const left = document.createElement('div');
+            left.className = 'history-left';
+
+            const agent = document.createElement('span');
+            agent.className = 'history-agent';
+            agent.textContent = item.agentPlayed || '—';
+
+            const nick = document.createElement('span');
+            nick.className = 'history-nick';
+            nick.textContent = item.playerNick || '—';
+
+            left.append(agent, nick);
+
+            const right = document.createElement('div');
+            right.className = 'history-right';
+
+            const kd = document.createElement('span');
+            kd.className = 'history-kd';
+            kd.textContent = `${item.kills ?? 0}/${item.deaths ?? 0}`;
+
+            const hs = document.createElement('span');
+            hs.textContent = `${(Number(item.headshotPercentage) || 0).toFixed(1)}% HS`;
+
+            right.append(kd, hs);
+            btn.append(left, right);
+            btn.addEventListener('click', () => {
+                hideError();
+                renderResults(item, 'history');
+            });
+
+            li.appendChild(btn);
+            el.historyList.appendChild(li);
+        });
+
+        el.historySection.classList.remove('hidden');
+    }
+
+    // Carrega o histórico salvo no PostgreSQL ao abrir a página
+    loadHistory();
 
     /** Extrai uma mensagem legível do corpo de erro (ProblemDetail / erro padrão do Spring Boot). */
     async function extractErrorMessage(response) {
